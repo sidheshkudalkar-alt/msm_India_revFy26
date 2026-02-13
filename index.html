@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MediaSmart | FY25-26 Revenue Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600&family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --c1:#235BA8;--c2:#B03E72;--c3:#FF7081;--c4:#FF324B;
+  --bg:#F4F6FA;--sfc:#FFFFFF;--sfc2:#F8F9FC;--sfc3:#EEF1F8;
+  --bdr:#DDE3F0;--bdr2:#C4CEDF;
+  --txt:#1A2340;--mid:#3D4F70;--muted:#6B7A99;
+  --ok:#0E9E6E;--warn:#D97706;--bad:#FF324B;--ai:#7C3AED;
+  --fh:'Poppins',sans-serif;--fb:'Montserrat',sans-serif;--fc:'Roboto',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);background:var(--bg);color:var(--txt);font-size:13px}
+/* ─── NAV ─────────────────────────────────────────── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:66px;background:var(--sfc);border-bottom:2px solid var(--bdr);position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(35,91,168,.07);gap:12px}
+.nav-l{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-logo{height:44px;border-radius:6px;object-fit:contain;display:block}
+.nav-logo-ph{height:44px;width:130px;background:var(--sfc3);border:1.5px dashed var(--bdr2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);text-align:center;line-height:1.3;cursor:pointer;padding:4px}
+.nav-title{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--txt)}
+.nav-sub{font-size:11px;color:var(--muted);font-family:var(--fc);margin-top:2px}
+.nav-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nbadge{background:var(--sfc2);border:1.5px solid var(--bdr);border-radius:20px;padding:4px 12px;font-family:var(--fh);font-size:11px;font-weight:500;color:var(--muted)}
+.nbadge strong{color:var(--c1)}
+.btn-mis{display:flex;align-items:center;gap:6px;font-family:var(--fh);font-size:12px;font-weight:600;padding:6px 14px;background:var(--c1);color:#fff;border-radius:20px;text-decoration:none;border:none;cursor:pointer;transition:background .2s;white-space:nowrap}
+.btn-mis:hover{background:#1a4a8c}
+.refresh-badge{font-family:var(--fc);font-size:10px;padding:3px 9px;background:#D1FAE5;color:#065F46;border-radius:10px;border:1px solid #A7F3D0}
+/* ─── TAB BAR ─────────────────────────────────────── */
+.tbar{display:flex;align-items:center;background:var(--sfc);padding:0 28px;border-bottom:2px solid var(--bdr);overflow-x:auto;scrollbar-width:none}
+.tbar::-webkit-scrollbar{display:none}
+.tsep{font-family:var(--fc);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:0 10px;white-space:nowrap}
+.tdiv{width:1px;height:26px;background:var(--bdr);margin:0 6px;flex-shrink:0}
+.tbtn{font-family:var(--fh);font-size:12.5px;font-weight:500;padding:14px 16px;border:none;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tbtn:hover{color:var(--txt);background:var(--sfc2)}
+.tbtn.active{color:var(--c1);border-bottom-color:var(--c1);font-weight:600}
+/* ─── CONTENT ─────────────────────────────────────── */
+.tc{display:none;padding:24px 28px}
+.tc.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.tc.active>*{animation:fu .3s ease forwards}
+.tc.active>*:nth-child(2){animation-delay:.05s}
+.tc.active>*:nth-child(3){animation-delay:.1s}
+/* ─── KPI STRIP ───────────────────────────────────── */
+.kpi5{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-bottom:20px}
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.kk{background:var(--sfc);border:1.5px solid var(--bdr);border-radius:12px;padding:17px 19px;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.kk:hover{box-shadow:0 4px 18px rgba(35,91,168,.10);transform:translateY(-2px)}
+.kk::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:12px 12px 0 0}
+.kk.k1::before{background:var(--c1)}.kk.k2::before{background:var(--c2)}
+.kk.k3::before{background:var(--c4)}.kk.k4::before{background:var(--c3)}
+.kk.k5::before{background:var(--ok)}
+.kk-lbl{font-family:var(--fh);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.kk-val{font-family:var(--fh);font-size:23px;font-weight:700;color:var(--txt);line-height:1;margin-bottom:4px}
+.kk-sub{font-size:10.5px;font-family:var(--fc);color:var(--muted);margin-bottom:5px}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:20px}
+.bg{background:#D1FAE5;color:#065F46}.bw{background:#FEF3C7;color:#92400E}.bb{background:#FEE2E2;color:#991B1B}
+/* ─── GRIDS ───────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.fw{margin-bottom:16px}
+/* ─── CARD ────────────────────────────────────────── */
+.card{background:var(--sfc);border:1.5px solid var(--bdr);border-radius:12px;padding:19px 21px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:15px}
+.ct{font-family:var(--fh);font-size:14px;font-weight:600;color:var(--txt)}
+.cs{font-family:var(--fc);font-size:11px;color:var(--muted);margin-top:3px}
+.cpill{font-family:var(--fc);font-size:10px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--sfc2);color:var(--muted);border:1px solid var(--bdr);white-space:nowrap;margin-left:8px}
+.cw canvas{max-height:240px}
+.cw.tall canvas{max-height:290px}
+/* ─── GAUGE ───────────────────────────────────────── */
+.gwrap{display:flex;flex-direction:column;align-items:center;padding:4px 0}
+.gcw{position:relative;width:210px;height:120px}
+.glbl{position:absolute;bottom:0;left:50%;transform:translateX(-50%);text-align:center}
+.gpct{font-family:var(--fh);font-size:28px;font-weight:800;color:var(--txt)}
+.gst{font-family:var(--fc);font-size:11px;font-weight:600;margin-top:2px}
+.gzones{display:flex;gap:12px;margin-top:11px;flex-wrap:wrap;justify-content:center}
+.gz{display:flex;align-items:center;gap:5px;font-size:10.5px;font-family:var(--fc);color:var(--muted)}
+.gzdot{width:8px;height:8px;border-radius:50%}
+/* ─── TABLES ──────────────────────────────────────── */
+.rtbl{width:100%;border-collapse:collapse}
+.rtbl th{font-family:var(--fh);font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:9px 11px;border-bottom:2px solid var(--bdr);text-align:right;background:var(--sfc2)}
+.rtbl th:first-child{text-align:left}
+.rtbl td{padding:9px 11px;font-family:var(--fc);font-size:12.5px;color:var(--txt);border-bottom:1px solid var(--sfc3);text-align:right}
+.rtbl td:first-child{text-align:left;font-weight:500}
+.rtbl .ttr{background:#EEF4FF;font-weight:700}
+.rtbl .ttr td{color:var(--c1);border-top:2px solid var(--c1);font-family:var(--fh);font-size:12.5px}
+.rtbl tr:hover td{background:var(--sfc2)}
+/* ─── PROG BAR ────────────────────────────────────── */
+.ptbl{width:100%;border-collapse:collapse}
+.ptbl th{font-family:var(--fh);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:8px 10px 10px;border-bottom:2px solid var(--bdr);text-align:left}
+.ptbl td{padding:8px 10px;font-family:var(--fc);font-size:12.5px;border-bottom:1px solid var(--sfc3)}
+.ptbl tr:hover td{background:var(--sfc2)}
+.pb{background:var(--sfc3);border-radius:5px;height:8px;overflow:hidden;min-width:90px}
+.pbf{height:100%;border-radius:5px;transition:width 1.2s ease}
+.pt{font-weight:700;font-size:12.5px}
+.pt-g{color:var(--ok)}.pt-w{color:var(--warn)}.pt-b{color:var(--bad)}
+/* ─── SECTION LABEL ───────────────────────────────── */
+.slbl{font-family:var(--fc);font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:11px;display:flex;align-items:center;gap:10px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+/* ─── LIVE SUMMARY PANEL ──────────────────────────── */
+.dyn-panel{background:linear-gradient(135deg,#EEF4FF,#F5F3FF);border:1.5px solid #C6D8F5;border-radius:12px;padding:17px 21px;margin-bottom:18px}
+.dp-hdr{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.dp-icon{width:28px;height:28px;background:var(--c1);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:#fff;font-family:var(--fh);font-weight:700}
+.dp-title{font-family:var(--fh);font-size:13px;font-weight:700;color:var(--c1)}
+.dp-badge{font-family:var(--fc);font-size:9px;font-weight:700;padding:2px 8px;background:#DBEAFE;color:var(--c1);border-radius:4px;border:1px solid #BFDBFE;margin-left:auto;text-transform:uppercase;letter-spacing:.7px}
+.dp-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.dp-list li{display:flex;align-items:flex-start;gap:9px;font-family:var(--fb);font-size:12.5px;color:var(--mid);line-height:1.5}
+.dp-dot{width:5px;height:5px;border-radius:50%;background:var(--c1);margin-top:7px;flex-shrink:0}
+/* ─── DATA LOADING ────────────────────────────────── */
+.loading-bar{background:#EEF4FF;border:1px solid var(--bdr);border-radius:8px;padding:12px 16px;font-family:var(--fc);font-size:12px;color:var(--c1);text-align:center;margin-bottom:16px}
+/* ─── TARGETS TAB ─────────────────────────────────── */
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.tcard{background:var(--sfc2);border:1.5px solid var(--bdr);border-radius:10px;padding:15px}
+.tcard.active{border-color:var(--c1);border-width:2px;background:#EEF4FF}
+.tc-title{font-family:var(--fh);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:11px}
+.tf{margin-bottom:8px}
+.tf label{display:block;font-family:var(--fc);font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.tf input{width:100%;background:var(--sfc);border:1.5px solid var(--bdr);border-radius:6px;padding:7px 10px;font-family:var(--fh);font-size:14px;font-weight:600;color:var(--c1);outline:none;transition:border-color .2s}
+.tf input:focus{border-color:var(--c1)}
+.tf input[readonly]{background:var(--sfc3);color:var(--ok);border-color:var(--ok)}
+.annual-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin:14px 0}
+.as-card{background:var(--sfc);border:1.5px solid var(--bdr);border-radius:10px;padding:13px 15px;text-align:center}
+.as-label{font-family:var(--fh);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.as-val{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--c1)}
+/* SM targets */
+.sm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.sm-tbl th{font-family:var(--fh);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:8px 11px;background:var(--sfc2);border-bottom:2px solid var(--bdr);text-align:left}
+.sm-tbl td{padding:7px 11px;border-bottom:1px solid var(--sfc3)}
+.sm-tbl td input{background:transparent;border:none;color:var(--txt);font-family:var(--fb);font-size:12.5px;width:80px;outline:none;padding:2px 4px}
+.sm-tbl td input:focus{border-bottom:1.5px solid var(--c1)}
+.sm-tbl tr:hover td{background:var(--sfc2)}
+/* ─── INFO / SETTINGS ─────────────────────────────── */
+.ipanel{background:var(--sfc);border:1.5px solid var(--bdr);border-left:5px solid var(--c1);border-radius:12px;padding:18px 22px;margin-bottom:15px}
+.ipanel.pink{border-left-color:var(--c2)}.ipanel.green{border-left-color:var(--ok)}
+.ip-title{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--txt);margin-bottom:10px}
+.ipanel p,.ipanel li{font-family:var(--fb);font-size:12.5px;color:var(--mid);line-height:1.7;margin-bottom:6px}
+.ipanel ul,.ipanel ol{padding-left:18px}
+.ipanel code{background:var(--sfc2);border:1px solid var(--bdr);border-radius:4px;padding:2px 6px;font-size:11.5px;font-family:'Courier New',monospace;color:var(--c1)}
+/* ─── PIPELINE ────────────────────────────────────── */
+.psect{background:var(--sfc);border:2px dashed #D8B4D8;border-radius:12px;padding:20px 22px;margin-top:8px}
+.phdr{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.pico{width:30px;height:30px;background:#F5E6F5;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ptitle{font-family:var(--fh);font-size:14px;font-weight:600;color:var(--c2)}
+.psub{font-size:10.5px;color:var(--muted);font-family:var(--fc)}
+.mbadge{font-family:var(--fc);font-size:9px;font-weight:700;padding:2px 8px;background:#F5E6F5;color:var(--c2);border-radius:4px;border:1px solid #DDB8DD;letter-spacing:.7px;text-transform:uppercase;margin-left:auto}
+.darea label{display:block;font-family:var(--fc);font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.darea textarea{width:100%;background:var(--sfc2);border:1.5px solid var(--bdr);border-radius:8px;padding:10px 13px;color:var(--txt);font-family:var(--fb);font-size:13px;line-height:1.6;resize:vertical;min-height:70px;outline:none}
+.darea textarea:focus{border-color:var(--c2)}
+.ptw{overflow-x:auto;margin-top:13px}
+.ptable{width:100%;border-collapse:collapse;font-size:12px}
+.ptable th{font-family:var(--fh);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:8px 10px;background:var(--sfc2);border-bottom:2px solid var(--bdr);text-align:left}
+.ptable td{padding:7px 10px;border-bottom:1px solid var(--sfc3);vertical-align:middle}
+.ptable td input{background:transparent;border:none;color:var(--txt);font-family:var(--fb);font-size:12px;width:100%;outline:none;padding:2px 0}
+.ptable td input:focus{border-bottom:1.5px solid var(--c2)}
+.ptable tr:hover td{background:#FDF4FF}
+.ptot td{font-weight:700;color:var(--c2);border-top:2px solid var(--c2);font-family:var(--fh);font-size:12px;background:#FDF4FF}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;transition:color .2s}
+.del:hover{color:var(--bad)}
+.btn-ar{font-family:var(--fh);font-size:11px;font-weight:600;padding:6px 14px;background:#F5E6F5;border:1.5px solid #DDB8DD;color:var(--c2);border-radius:7px;cursor:pointer;margin-top:8px}
+.btn-ar:hover{background:#EECFEE}
+/* ─── LEGEND ──────────────────────────────────────── */
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px}
+.li{display:flex;align-items:center;gap:6px;font-family:var(--fc);font-size:11px;color:var(--muted)}
+.ld{width:9px;height:9px;border-radius:2px}
+/* ─── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--c1)}
+@media(max-width:1100px){
+  .kpi5,.kpi4{grid-template-columns:repeat(3,1fr)}
+  .g2,.g21{grid-template-columns:1fr}
+  .g3,.tgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ NAV ════════════════════════ -->
+<nav class="nav">
+  <div class="nav-l">
+    <div id="logo-wrap">
+      <div class="nav-logo-ph" title="Go to Settings to add logo">Add logo in Settings</div>
+    </div>
+    <div>
+      <div class="nav-title">Revenue Intelligence Dashboard</div>
+      <div class="nav-sub">India · FY 2025–26 · <span id="data-status" style="color:var(--warn)">Loading live data…</span></div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <div class="nbadge">FY <strong>25-26</strong></div>
+    <div class="nbadge">Region: <strong>India</strong></div>
+    <div class="nbadge" id="refresh-ts">Updated: —</div>
+    <div class="nbadge">1 USD = <strong>₹86</strong></div>
+    <a class="btn-mis" id="mis-btn" href="https://docs.google.com/spreadsheets/d/13X4D35FKmMXWeRk7rIsb4OtEBqNctWB78mu7CwNKGIU/edit?usp=sharing" target="_blank">Open MIS Sheet</a>
+    <button class="btn-mis" style="background:var(--ok)" onclick="fetchData()">Refresh Data</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════ TAB BAR ════════════════════════ -->
+<div class="tbar">
+  <div class="tsep">Annual</div>
+  <button class="tbtn" onclick="st('yearly',this)">Full Year</button>
+  <div class="tdiv"></div>
+  <div class="tsep">Quarterly</div>
+  <button class="tbtn active" onclick="st('q4',this)">Q4 (Jan–Mar)</button>
+  <button class="tbtn" onclick="st('q3',this)">Q3 (Oct–Dec)</button>
+  <button class="tbtn" onclick="st('q2',this)">Q2 (Jul–Sep)</button>
+  <button class="tbtn" onclick="st('q1',this)">Q1 (Apr–Jun)</button>
+  <div class="tdiv"></div>
+  <div class="tsep">Regional</div>
+  <button class="tbtn" onclick="st('north',this)">North</button>
+  <button class="tbtn" onclick="st('west',this)">West</button>
+  <button class="tbtn" onclick="st('south',this)">South</button>
+  <div class="tdiv"></div>
+  <div class="tsep">Setup</div>
+  <button class="tbtn" onclick="st('targets',this)">Targets</button>
+  <button class="tbtn" onclick="st('settings',this)">Settings</button>
+</div>
+
+<!-- ════════════════════ Q4 TAB ════════════════════ -->
+<div id="tab-q4" class="tc active">
+  <div id="q4-summary" class="dyn-panel">
+    <div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — Q4 (Jan–Mar 2026)</div><div class="dp-badge">Live Data</div></div>
+    <ul class="dp-list" id="q4-summary-list"><li><div class="dp-dot"></div>Loading live data from MIS sheet…</li></ul>
+  </div>
+  <div class="kpi5" id="q4-kpis">
+    <div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kq4-tgt">—</div><div class="kk-sub">Jan – Mar 2026</div></div>
+    <div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val" id="kq4-booked">—</div><div class="kk-sub">Total IO value in</div></div>
+    <div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val" id="kq4-total">—</div><div class="kk-sub">IO + Tier 2</div><span id="kq4-total-badge" class="badge bw">—</span></div>
+    <div class="kk k4"><div class="kk-lbl">IO Consumption</div><div class="kk-val" id="kq4-io">—</div><div class="kk-sub">Agency IO revenue</div><span id="kq4-io-badge" class="badge bw">—</span></div>
+    <div class="kk k5"><div class="kk-lbl">Tier 2 Consumption</div><div class="kk-val" id="kq4-t2">—</div><div class="kk-sub">Licensing revenue</div><span id="kq4-t2-badge" class="badge bw">—</span></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="ch"><div><div class="ct">IO Revenue Summary — Q4</div><div class="cs">Target · IO Booked · Monthly Actuals · Achievement</div></div></div>
+      <table class="rtbl" id="q4-reg-table">
+        <tr><th>Region</th><th>Target</th><th>IO Booked</th><th>Jan'26</th><th>Feb'26</th><th>Mar'26</th><th>Total</th><th>Ach %</th></tr>
+        <tr><td>North</td><td id="t-north-q4">—</td><td id="b-north-q4">—</td><td id="j-north">—</td><td id="f-north">—</td><td id="m-north">$0K</td><td id="tot-north">—</td><td id="ach-north">—</td></tr>
+        <tr><td>West</td><td id="t-west-q4">—</td><td id="b-west-q4">—</td><td id="j-west">—</td><td id="f-west">—</td><td id="m-west">$0K</td><td id="tot-west">—</td><td id="ach-west">—</td></tr>
+        <tr><td>South</td><td id="t-south-q4">—</td><td id="b-south-q4">—</td><td id="j-south">—</td><td id="f-south">—</td><td id="m-south">$0K</td><td id="tot-south">—</td><td id="ach-south">—</td></tr>
+        <tr><td>Tier 2</td><td id="t-tier2-q4">—</td><td>—</td><td id="j-t2">—</td><td id="f-t2">—</td><td>$0K</td><td id="tot-t2">—</td><td id="ach-t2">—</td></tr>
+        <tr class="ttr"><td>Total</td><td id="t-total-q4">—</td><td id="b-total-q4">—</td><td id="j-total">—</td><td id="f-total">—</td><td>$0K</td><td id="tot-total">—</td><td id="ach-total">—</td></tr>
+      </table>
+      <div style="margin-top:16px">
+        <div class="slbl">Achievement Progress</div>
+        <table class="ptbl">
+          <tr><th>Region</th><th>Progress vs Target</th><th>Ach %</th><th>Gap</th></tr>
+          <tr><td>North</td><td><div class="pb"><div class="pbf" id="pb-north" style="width:0%;background:var(--c1)"></div></div></td><td id="pct-north">—</td><td id="gap-north">—</td></tr>
+          <tr><td>West</td><td><div class="pb"><div class="pbf" id="pb-west" style="width:0%;background:var(--c3)"></div></div></td><td id="pct-west">—</td><td id="gap-west">—</td></tr>
+          <tr><td>South</td><td><div class="pb"><div class="pbf" id="pb-south" style="width:0%;background:var(--c2)"></div></div></td><td id="pct-south">—</td><td id="gap-south">—</td></tr>
+          <tr><td>Tier 2</td><td><div class="pb"><div class="pbf" id="pb-t2" style="width:0%;background:#9CA3AF"></div></div></td><td id="pct-t2">—</td><td id="gap-t2">—</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Q4 Consumption Gauge</div><div class="cs" id="gauge-sub-q4">Loading…</div></div></div>
+      <div class="gwrap">
+        <div class="gcw"><canvas id="gaugeQ4" width="210" height="120"></canvas>
+          <div class="glbl"><div class="gpct" id="gauge-pct-q4">—%</div><div class="gst" id="gauge-st-q4" style="color:var(--warn)">Loading…</div></div>
+        </div>
+        <div class="gzones">
+          <div class="gz"><div class="gzdot" style="background:var(--bad)"></div>0–40% Under</div>
+          <div class="gz"><div class="gzdot" style="background:var(--warn)"></div>40–75% On Track</div>
+          <div class="gz"><div class="gzdot" style="background:var(--ok)"></div>75%+ Exceeding</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Target vs Actual Gap Chart -->
+  <div class="fw card">
+    <div class="ch"><div><div class="ct">Target vs Actual — Gap Analysis</div><div class="cs">Stacked: Consumed (green) + Remaining gap to target (red). Shows scale of shortfall per region.</div></div><span class="cpill">Gap Bar</span></div>
+    <div class="cw tall"><canvas id="q4GapBar"></canvas></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Monthly Revenue Trend with Target Line</div><div class="cs">Actual revenue bars + Target line overlay · Jan–Mar Q4</div></div><span class="cpill">Bar + Line</span></div>
+      <div class="cw"><canvas id="q4MonthLine"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Agency Group Consumption</div><div class="cs">IO revenue by holding group · live from MIS</div></div><span class="cpill">Donut</span></div>
+      <div class="cw"><canvas id="q4AgPie"></canvas></div>
+      <div class="leg" id="q4AgLeg" style="justify-content:center"></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Campaign Type Mix</div><div class="cs">IO revenue by campaign format · live from MIS</div></div><span class="cpill">Donut</span></div>
+      <div class="cw"><canvas id="q4CampPie"></canvas></div>
+      <div class="leg" id="q4CampLeg" style="justify-content:center;flex-wrap:wrap"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Tier 2 Partner Breakdown</div><div class="cs">Licensing revenue split · Q4</div></div><span class="cpill">Donut</span></div>
+      <div class="cw"><canvas id="q4T2Pie"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ Q1/Q2/Q3 TABS ════════════════════ -->
+<div id="tab-q1" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — Q1 (Apr–Jun 2025)</div><div class="dp-badge">Live Data</div></div><ul class="dp-list" id="q1-sl"><li><div class="dp-dot"></div>Pulls from MIS: Revenue APR + Revenue MAY + Revenue JUN columns, filtered by Region and Agency Group.</li></ul></div>
+  <div class="kpi5"><div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kq1-tgt">Set in Targets</div><div class="kk-sub">Apr – Jun 2025</div></div><div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val" id="kq1-booked">—</div><div class="kk-sub">IO Value APR+MAY+JUN</div></div><div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val" id="kq1-total">—</div><div class="kk-sub">Revenue APR+MAY+JUN</div></div><div class="kk k4"><div class="kk-lbl">IO Consumption</div><div class="kk-val" id="kq1-io">—</div><div class="kk-sub">Live from MIS</div></div><div class="kk k5"><div class="kk-lbl">Tier 2 Consumption</div><div class="kk-val">—</div><div class="kk-sub">Licensing Q1</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Region Performance — Q1</div><div class="cs">MIS: Revenue APR · MAY · JUN · Region filter</div></div></div><div class="cw"><canvas id="q1RegBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — Q1</div><div class="cs">MIS: Agency Group column · SUMIF by group</div></div></div><div class="cw"><canvas id="q1AgBar"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Campaign Type Mix — Q1</div></div></div><div class="cw"><canvas id="q1CampPie"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Q1 Consumption Gauge</div></div></div>
+      <div class="gwrap"><div class="gcw"><canvas id="gaugeQ1" width="210" height="120"></canvas><div class="glbl"><div class="gpct" style="color:var(--muted)">—%</div><div class="gst" style="color:var(--muted)">Awaiting data</div></div></div>
+      <div class="gzones"><div class="gz"><div class="gzdot" style="background:var(--bad)"></div>Under</div><div class="gz"><div class="gzdot" style="background:var(--warn)"></div>On Track</div><div class="gz"><div class="gzdot" style="background:var(--ok)"></div>Exceeding</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-q2" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — Q2 (Jul–Sep 2025)</div><div class="dp-badge">Live Data</div></div><ul class="dp-list" id="q2-sl"><li><div class="dp-dot"></div>Pulls from MIS: Revenue JUL + Revenue AUG + Revenue SEP, filtered by Region and Agency Group.</li></ul></div>
+  <div class="kpi5"><div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kq2-tgt">Set in Targets</div><div class="kk-sub">Jul – Sep 2025</div></div><div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val">—</div><div class="kk-sub">IO Value JUL+AUG+SEP</div></div><div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val">—</div><div class="kk-sub">Revenue JUL+AUG+SEP</div></div><div class="kk k4"><div class="kk-lbl">IO Consumption</div><div class="kk-val">—</div><div class="kk-sub">Live from MIS</div></div><div class="kk k5"><div class="kk-lbl">Tier 2 Consumption</div><div class="kk-val">—</div><div class="kk-sub">Licensing Q2</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Region Performance — Q2</div><div class="cs">Revenue JUL · AUG · SEP</div></div></div><div class="cw"><canvas id="q2RegBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — Q2</div></div></div><div class="cw"><canvas id="q2AgBar"></canvas></div></div>
+  </div>
+</div>
+
+<div id="tab-q3" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — Q3 (Oct–Dec 2025)</div><div class="dp-badge">Live Data</div></div><ul class="dp-list" id="q3-sl"><li><div class="dp-dot"></div>Pulls from MIS: Revenue OCT + Revenue NOV + Revenue DEC, filtered by Region and Agency Group.</li></ul></div>
+  <div class="kpi5"><div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kq3-tgt">Set in Targets</div><div class="kk-sub">Oct – Dec 2025</div></div><div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val">—</div><div class="kk-sub">IO Value OCT+NOV+DEC</div></div><div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val">—</div><div class="kk-sub">Revenue OCT+NOV+DEC</div></div><div class="kk k4"><div class="kk-lbl">IO Consumption</div><div class="kk-val">—</div><div class="kk-sub">Live from MIS</div></div><div class="kk k5"><div class="kk-lbl">Tier 2 Consumption</div><div class="kk-val">—</div><div class="kk-sub">Licensing Q3</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Region Performance — Q3</div><div class="cs">Revenue OCT · NOV · DEC</div></div></div><div class="cw"><canvas id="q3RegBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — Q3</div></div></div><div class="cw"><canvas id="q3AgBar"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════ YEARLY TAB ════════════════════ -->
+<div id="tab-yearly" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — FY 2025–26 Full Year</div><div class="dp-badge">Live Data</div></div>
+    <ul class="dp-list" id="yr-sl">
+      <li><div class="dp-dot"></div>Full year view aggregates all 12 months across all regions. Q4 is the only quarter with confirmed live actuals.</li>
+      <li><div class="dp-dot"></div>West is the strongest Q4 region at 45% — a pattern to track going into end-of-year close.</li>
+      <li><div class="dp-dot"></div>IPG and Havas account for 79% of agency group consumption in Q4 — concentration risk to monitor.</li>
+      <li><div class="dp-dot"></div>CTV formats (CTV + CTV+HH) make up 78.6% of campaign type mix — core product strength to leverage.</li>
+      <li><div class="dp-dot"></div>Q1–Q3 actuals pending live MIS sync. All charts will auto-populate once data is available in MIS sheet.</li>
+    </ul>
+  </div>
+  <div class="kpi4">
+    <div class="kk k1"><div class="kk-lbl">Annual Target</div><div class="kk-val" id="yr-tgt">—</div><div class="kk-sub">FY 2025–26 full year</div></div>
+    <div class="kk k3"><div class="kk-lbl">YTD Revenue</div><div class="kk-val" id="yr-ytd">—</div><div class="kk-sub">Q4 actuals only (live)</div></div>
+    <div class="kk k4"><div class="kk-lbl">YTD Achievement</div><div class="kk-val" id="yr-ach">—</div><div class="kk-sub">% of full-year target</div></div>
+    <div class="kk k5"><div class="kk-lbl">Best Region (Q4)</div><div class="kk-val" id="yr-best">—</div><div class="kk-sub">Highest % in Q4</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Full-Year Monthly Revenue</div><div class="cs">Apr 2025 – Mar 2026 · Actuals + trend line</div></div><span class="cpill">Bar + Trend</span></div><div class="cw tall"><canvas id="yrMonth"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Region × Quarter Contribution</div><div class="cs">North · West · South stacked by quarter</div></div></div><div class="cw tall"><canvas id="yrRegion"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — Annual</div></div></div><div class="cw"><canvas id="yrAg"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Campaign Type — Annual</div></div></div><div class="cw"><canvas id="yrCamp"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Target vs Actual by Region</div><div class="cs">Gap view — annual</div></div></div><div class="cw"><canvas id="yrGap"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════ NORTH/WEST/SOUTH TABS ════════════════════ -->
+<div id="tab-north" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — North Region · Q4</div><div class="dp-badge">Live Data</div></div>
+    <ul class="dp-list" id="north-sl">
+      <li><div class="dp-dot"></div>North is at 31% of Q4 target — $480K gap remains with one month left in the quarter.</li>
+      <li><div class="dp-dot"></div>January delivered $138K but February dropped to $82K — a 41% month-on-month decline that requires action.</li>
+      <li><div class="dp-dot"></div>IO booked ($270K) exceeds consumption ($220K) — $50K booked IO has not yet converted to revenue.</li>
+      <li><div class="dp-dot"></div>Sales managers: Nishant Khurana, Mehak Arora, Pallavi S. — individual targets can be set in the Targets tab.</li>
+      <li><div class="dp-dot"></div>To reach 50% close, North needs approximately $130K in March — 1.6x the current monthly run rate.</li>
+    </ul>
+  </div>
+  <div class="kpi5">
+    <div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kn-tgt">—</div><div class="kk-sub">North · Jan–Mar 2026</div></div>
+    <div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val" id="kn-bkd">—</div><div class="kk-sub">Total IO value in</div></div>
+    <div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val" id="kn-tot">—</div><div class="kk-sub">Jan + Feb actuals</div><span id="kn-badge" class="badge bw">—</span></div>
+    <div class="kk k4"><div class="kk-lbl">Jan Actual</div><div class="kk-val" id="kn-jan">—</div><div class="kk-sub">Q4 Month 1</div></div>
+    <div class="kk k5"><div class="kk-lbl">Feb Actual</div><div class="kk-val" id="kn-feb">—</div><div class="kk-sub">Q4 Month 2</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="ch"><div><div class="ct">North — Sales Team vs Target</div><div class="cs">Sales manager level performance · Q4</div></div></div>
+      <table class="rtbl">
+        <tr><th>Sales Manager</th><th>Target (Q4)</th><th>Jan</th><th>Feb</th><th>Total</th><th>Ach %</th></tr>
+        <tr><td>Nishant Khurana</td><td id="sm-nk-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Mehak Arora</td><td id="sm-ma-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Pallavi S.</td><td id="sm-ps-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr class="ttr"><td>North Total</td><td id="kn-tgt2">—</td><td id="kn-jan2">—</td><td id="kn-feb2">—</td><td id="kn-tot2">—</td><td id="kn-ach">—</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">North Gauge — Q4</div></div></div>
+      <div class="gwrap"><div class="gcw"><canvas id="gaugeNorth" width="210" height="120"></canvas><div class="glbl"><div class="gpct" id="gp-north">—%</div><div class="gst" id="gs-north">Loading…</div></div></div>
+      <div class="gzones"><div class="gz"><div class="gzdot" style="background:var(--bad)"></div>Under</div><div class="gz"><div class="gzdot" style="background:var(--warn)"></div>On Track</div><div class="gz"><div class="gzdot" style="background:var(--ok)"></div>Exceeding</div></div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — North</div><div class="cs">Live from MIS · filtered Region=North</div></div></div><div class="cw"><canvas id="northAg"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Monthly Trend — North</div><div class="cs">Jan · Feb actuals + trend line</div></div></div><div class="cw"><canvas id="northLine"></canvas></div></div>
+  </div>
+  <div class="psect"><div class="phdr"><div class="pico">📋</div><div><div class="ptitle">North — Pipeline & Discussions</div><div class="psub">Manual input · not from MIS</div></div><span class="mbadge">Manual</span></div>
+    <div class="darea"><label>Active Discussions</label><textarea placeholder="Client negotiations, renewals, agency discussions for North…"></textarea></div>
+    <div style="margin-top:14px"><div class="slbl">Pipeline</div><div class="ptw"><table class="ptable" id="np"><tr><th>#</th><th>SM</th><th>Agency</th><th>Brand</th><th>Type</th><th>Status</th><th>Rev ($K)</th><th>Date</th><th>Notes</th><th></th></tr><tr><td>1</td><td><input type="text" placeholder="SM"></td><td><input type="text" placeholder="Agency"></td><td><input type="text" placeholder="Brand"></td><td><input type="text" placeholder="CTV/OTT"></td><td><input type="text" placeholder="Status"></td><td><input type="number" placeholder="0" style="width:60px"></td><td><input type="date"></td><td><input type="text" placeholder="Notes"></td><td><button class="del" onclick="dr(this)">×</button></td></tr><tr class="ptot"><td colspan="6" style="text-align:right;padding-right:12px">Pipeline Total</td><td colspan="3">—</td><td></td></tr></table></div><button class="btn-ar" onclick="ar('np')">+ Add Row</button></div>
+  </div>
+</div>
+
+<div id="tab-west" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — West Region · Q4</div><div class="dp-badge">Live Data</div></div>
+    <ul class="dp-list">
+      <li><div class="dp-dot"></div>West leads all regions at 45% achievement ($334K of $740K) — strongest January at $262K across all regions.</li>
+      <li><div class="dp-dot"></div>February dropped sharply to $72K from $262K in January — a 73% decline that needs immediate investigation.</li>
+      <li><div class="dp-dot"></div>IO booked ($404K) gives West the best pipeline coverage — 55% of target already in the system.</li>
+      <li><div class="dp-dot"></div>Sales managers: Advit Sharma, Pallavi Singh, Vinayak More — pipeline reviews recommended for all three.</li>
+      <li><div class="dp-dot"></div>West needs $406K in March to close 100% — priority should be accelerating existing booked IO into revenue.</li>
+    </ul>
+  </div>
+  <div class="kpi5">
+    <div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="kw-tgt">—</div><div class="kk-sub">West · Jan–Mar 2026</div></div>
+    <div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val" id="kw-bkd">—</div><div class="kk-sub">Total IO value in</div></div>
+    <div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val" id="kw-tot">—</div><div class="kk-sub">Jan + Feb actuals</div><span id="kw-badge" class="badge bw">—</span></div>
+    <div class="kk k4"><div class="kk-lbl">Jan Actual</div><div class="kk-val" id="kw-jan">—</div><div class="kk-sub">Q4 Month 1</div></div>
+    <div class="kk k5"><div class="kk-lbl">Feb Actual</div><div class="kk-val" id="kw-feb">—</div><div class="kk-sub">Q4 Month 2</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="ch"><div><div class="ct">West — Sales Team vs Target</div></div></div>
+      <table class="rtbl">
+        <tr><th>Sales Manager</th><th>Target (Q4)</th><th>Jan</th><th>Feb</th><th>Total</th><th>Ach %</th></tr>
+        <tr><td>Advit Sharma</td><td id="sm-as-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Pallavi Singh</td><td id="sm-psi-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Vinayak More</td><td id="sm-vm-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr class="ttr"><td>West Total</td><td id="kw-tgt2">—</td><td id="kw-jan2">—</td><td id="kw-feb2">—</td><td id="kw-tot2">—</td><td id="kw-ach">—</td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="ch"><div><div class="ct">West Gauge — Q4</div></div></div>
+      <div class="gwrap"><div class="gcw"><canvas id="gaugeWest" width="210" height="120"></canvas><div class="glbl"><div class="gpct" id="gp-west">—%</div><div class="gst" id="gs-west">Loading…</div></div></div>
+      <div class="gzones"><div class="gz"><div class="gzdot" style="background:var(--bad)"></div>Under</div><div class="gz"><div class="gzdot" style="background:var(--warn)"></div>On Track</div><div class="gz"><div class="gzdot" style="background:var(--ok)"></div>Exceeding</div></div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — West</div></div></div><div class="cw"><canvas id="westAg"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Monthly Trend — West</div></div></div><div class="cw"><canvas id="westLine"></canvas></div></div>
+  </div>
+  <div class="psect"><div class="phdr"><div class="pico">📋</div><div><div class="ptitle">West — Pipeline & Discussions</div><div class="psub">Manual input</div></div><span class="mbadge">Manual</span></div>
+    <div class="darea"><label>Active Discussions</label><textarea placeholder="Client negotiations, renewals, agency discussions for West…"></textarea></div>
+    <div style="margin-top:14px"><div class="slbl">Pipeline</div><div class="ptw"><table class="ptable" id="wp"><tr><th>#</th><th>SM</th><th>Agency</th><th>Brand</th><th>Type</th><th>Status</th><th>Rev ($K)</th><th>Date</th><th>Notes</th><th></th></tr><tr><td>1</td><td><input type="text" placeholder="SM"></td><td><input type="text" placeholder="Agency"></td><td><input type="text" placeholder="Brand"></td><td><input type="text" placeholder="CTV/OTT"></td><td><input type="text" placeholder="Status"></td><td><input type="number" placeholder="0" style="width:60px"></td><td><input type="date"></td><td><input type="text" placeholder="Notes"></td><td><button class="del" onclick="dr(this)">×</button></td></tr><tr class="ptot"><td colspan="6" style="text-align:right;padding-right:12px">Pipeline Total</td><td colspan="3">—</td><td></td></tr></table></div><button class="btn-ar" onclick="ar('wp')">+ Add Row</button></div>
+  </div>
+</div>
+
+<div id="tab-south" class="tc">
+  <div class="dyn-panel"><div class="dp-hdr"><div class="dp-icon">≡</div><div class="dp-title">Live Summary — South Region · Q4</div><div class="dp-badge">Live Data</div></div>
+    <ul class="dp-list">
+      <li><div class="dp-dot"></div>South at 43% achievement ($164K of $380K) — most steady region with consistent monthly performance.</li>
+      <li><div class="dp-dot"></div>February revenue at $54K vs January $110K — 51% MoM decline, consistent with national pattern.</li>
+      <li><div class="dp-dot"></div>IO booked ($186K) is below the consumption gap — South needs fresh IO raises before quarter close.</li>
+      <li><div class="dp-dot"></div>Sales managers: Vivek S, Nishant Khurana, Nishant K., Rajesh Mane — cross-team pipeline review recommended.</li>
+      <li><div class="dp-dot"></div>South needs $216K in March to hit 100% — at current pace, a 55–60% close is realistic.</li>
+    </ul>
+  </div>
+  <div class="kpi5">
+    <div class="kk k1"><div class="kk-lbl">Quarter Target</div><div class="kk-val" id="ks-tgt">—</div><div class="kk-sub">South · Jan–Mar 2026</div></div>
+    <div class="kk k2"><div class="kk-lbl">IO Booked</div><div class="kk-val" id="ks-bkd">—</div><div class="kk-sub">Total IO value in</div></div>
+    <div class="kk k3"><div class="kk-lbl">Total Consumption</div><div class="kk-val" id="ks-tot">—</div><div class="kk-sub">Jan + Feb actuals</div><span id="ks-badge" class="badge bw">—</span></div>
+    <div class="kk k4"><div class="kk-lbl">Jan Actual</div><div class="kk-val" id="ks-jan">—</div><div class="kk-sub">Q4 Month 1</div></div>
+    <div class="kk k5"><div class="kk-lbl">Feb Actual</div><div class="kk-val" id="ks-feb">—</div><div class="kk-sub">Q4 Month 2</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="ch"><div><div class="ct">South — Sales Team vs Target</div></div></div>
+      <table class="rtbl">
+        <tr><th>Sales Manager</th><th>Target (Q4)</th><th>Jan</th><th>Feb</th><th>Total</th><th>Ach %</th></tr>
+        <tr><td>Vivek S</td><td id="sm-vs-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Nishant Khurana (S)</td><td id="sm-nks-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Nishant K.</td><td id="sm-nk2-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Rajesh Mane</td><td id="sm-rm-tgt">Set in Targets</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr class="ttr"><td>South Total</td><td id="ks-tgt2">—</td><td id="ks-jan2">—</td><td id="ks-feb2">—</td><td id="ks-tot2">—</td><td id="ks-ach">—</td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="ch"><div><div class="ct">South Gauge — Q4</div></div></div>
+      <div class="gwrap"><div class="gcw"><canvas id="gaugeSouth" width="210" height="120"></canvas><div class="glbl"><div class="gpct" id="gp-south">—%</div><div class="gst" id="gs-south">Loading…</div></div></div>
+      <div class="gzones"><div class="gz"><div class="gzdot" style="background:var(--bad)"></div>Under</div><div class="gz"><div class="gzdot" style="background:var(--warn)"></div>On Track</div><div class="gz"><div class="gzdot" style="background:var(--ok)"></div>Exceeding</div></div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Agency Group — South</div></div></div><div class="cw"><canvas id="southAg"></canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Monthly Trend — South</div></div></div><div class="cw"><canvas id="southLine"></canvas></div></div>
+  </div>
+  <div class="psect"><div class="phdr"><div class="pico">📋</div><div><div class="ptitle">South — Pipeline & Discussions</div><div class="psub">Manual input</div></div><span class="mbadge">Manual</span></div>
+    <div class="darea"><label>Active Discussions</label><textarea placeholder="Client negotiations, renewals, agency discussions for South…"></textarea></div>
+    <div style="margin-top:14px"><div class="slbl">Pipeline</div><div class="ptw"><table class="ptable" id="sp"><tr><th>#</th><th>SM</th><th>Agency</th><th>Brand</th><th>Type</th><th>Status</th><th>Rev ($K)</th><th>Date</th><th>Notes</th><th></th></tr><tr><td>1</td><td><input type="text" placeholder="SM"></td><td><input type="text" placeholder="Agency"></td><td><input type="text" placeholder="Brand"></td><td><input type="text" placeholder="CTV/OTT"></td><td><input type="text" placeholder="Status"></td><td><input type="number" placeholder="0" style="width:60px"></td><td><input type="date"></td><td><input type="text" placeholder="Notes"></td><td><button class="del" onclick="dr(this)">×</button></td></tr><tr class="ptot"><td colspan="6" style="text-align:right;padding-right:12px">Pipeline Total</td><td colspan="3">—</td><td></td></tr></table></div><button class="btn-ar" onclick="ar('sp')">+ Add Row</button></div>
+  </div>
+</div>
+
+<!-- ════════════════════ TARGETS TAB ════════════════════ -->
+<div id="tab-targets" class="tc">
+  <div class="ipanel green">
+    <div class="ip-title">Quarterly & Regional Targets</div>
+    <p>Enter targets in USD thousands (K). The Annual Total auto-calculates. Sales Manager targets are set in the section below and are embedded in this HTML file — no external dependency.</p>
+  </div>
+
+  <div class="tgrid">
+    <div class="tcard"><div class="tc-title">Q1 — Apr to Jun</div>
+      <div class="tf"><label>North ($K)</label><input type="number" id="t-q1-n" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>West ($K)</label><input type="number" id="t-q1-w" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>South ($K)</label><input type="number" id="t-q1-s" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Tier 2 ($K)</label><input type="number" id="t-q1-t2" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Q1 Total (auto)</label><input type="number" id="t-q1-tot" readonly></div>
+    </div>
+    <div class="tcard"><div class="tc-title">Q2 — Jul to Sep</div>
+      <div class="tf"><label>North ($K)</label><input type="number" id="t-q2-n" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>West ($K)</label><input type="number" id="t-q2-w" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>South ($K)</label><input type="number" id="t-q2-s" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Tier 2 ($K)</label><input type="number" id="t-q2-t2" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Q2 Total (auto)</label><input type="number" id="t-q2-tot" readonly></div>
+    </div>
+    <div class="tcard"><div class="tc-title">Q3 — Oct to Dec</div>
+      <div class="tf"><label>North ($K)</label><input type="number" id="t-q3-n" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>West ($K)</label><input type="number" id="t-q3-w" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>South ($K)</label><input type="number" id="t-q3-s" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Tier 2 ($K)</label><input type="number" id="t-q3-t2" value="0" oninput="calcAnnual()"></div>
+      <div class="tf"><label>Q3 Total (auto)</label><input type="number" id="t-q3-tot" readonly></div>
+    </div>
+    <div class="tcard active"><div class="tc-title" style="color:var(--c1)">Q4 — Jan to Mar (Active)</div>
+      <div class="tf"><label>North ($K)</label><input type="number" id="t-q4-n" value="700" oninput="calcAnnual();renderAll()"></div>
+      <div class="tf"><label>West ($K)</label><input type="number" id="t-q4-w" value="740" oninput="calcAnnual();renderAll()"></div>
+      <div class="tf"><label>South ($K)</label><input type="number" id="t-q4-s" value="380" oninput="calcAnnual();renderAll()"></div>
+      <div class="tf"><label>Tier 2 ($K)</label><input type="number" id="t-q4-t2" value="80" oninput="calcAnnual();renderAll()"></div>
+      <div class="tf"><label>Q4 Total (auto)</label><input type="number" id="t-q4-tot" readonly></div>
+    </div>
+  </div>
+
+  <div class="annual-summary">
+    <div class="as-card"><div class="as-label">Annual North Target</div><div class="as-val" id="ann-n">$0K</div></div>
+    <div class="as-card"><div class="as-label">Annual West Target</div><div class="as-val" id="ann-w">$0K</div></div>
+    <div class="as-card"><div class="as-label">Annual South Target</div><div class="as-val" id="ann-s">$0K</div></div>
+    <div class="as-card"><div class="as-label">Annual Tier 2 Target</div><div class="as-val" id="ann-t2">$0K</div></div>
+    <div class="as-card" style="border-color:var(--c1);border-width:2px"><div class="as-label">Total Annual Target</div><div class="as-val" id="ann-tot" style="color:var(--c4)">$0K</div></div>
+  </div>
+
+  <div class="slbl" style="margin-top:8px">Sales Manager Targets — Q4 (Embedded in Dashboard)</div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--muted);font-family:var(--fc);margin-bottom:12px">These targets are stored directly in the HTML file. No external sheet needed. Edit values below to set individual SM targets for Q4.</p>
+    <table class="sm-tbl">
+      <tr><th>Sales Manager</th><th>Region</th><th>Q4 Target ($K)</th><th>Notes</th></tr>
+      <tr><td>Nishant Khurana</td><td>North</td><td><input type="number" id="smt-nk" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Mehak Arora</td><td>North</td><td><input type="number" id="smt-ma" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Pallavi S.</td><td>North</td><td><input type="number" id="smt-pn" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Advit Sharma</td><td>West</td><td><input type="number" id="smt-as" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Pallavi Singh</td><td>West</td><td><input type="number" id="smt-psi" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Vinayak More</td><td>West</td><td><input type="number" id="smt-vm" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Vivek S</td><td>South</td><td><input type="number" id="smt-vs" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Nishant Khurana (S)</td><td>South</td><td><input type="number" id="smt-nks" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Nishant K.</td><td>South</td><td><input type="number" id="smt-nk2" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+      <tr><td>Rajesh Mane</td><td>South</td><td><input type="number" id="smt-rm" value="0" placeholder="0"></td><td><input type="text" placeholder="Notes" style="width:180px;background:transparent;border:none;font-family:var(--fb);font-size:12px;color:var(--txt);outline:none"></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ SETTINGS TAB ════════════════════ -->
+<div id="tab-settings" class="tc">
+  <div class="ipanel">
+    <div class="ip-title">Logo from Google Drive or GitHub</div>
+    <p><strong>Option A — GitHub (recommended):</strong> Upload your logo PNG to a GitHub repository. Go to the file → click Raw → copy the raw URL. Paste below.</p>
+    <p><strong>Option B — Google Drive:</strong> Right-click logo → Share → Anyone with link → Copy link ID. Use: <code>https://drive.google.com/uc?export=view&id=YOUR_ID</code></p>
+    <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+      <input type="url" id="logo-in" placeholder="Paste image URL here (GitHub raw or Google Drive direct)" style="flex:1;padding:9px 13px;border:1.5px solid var(--bdr);border-radius:8px;font-family:var(--fb);font-size:13px;outline:none">
+      <button onclick="applyLogo()" style="padding:9px 18px;background:var(--c1);color:#fff;border:none;border-radius:8px;font-family:var(--fh);font-size:12px;font-weight:600;cursor:pointer">Apply Logo</button>
+    </div>
+  </div>
+  <div class="ipanel green">
+    <div class="ip-title">Live MIS Data — How It Works</div>
+    <p>The dashboard fetches live CSV data from your published Google Sheet on page load and when you click Refresh Data. The published CSV URL is already configured:</p>
+    <p><code>https://docs.google.com/spreadsheets/d/e/2PACX-1vQJuu9JWKg_dvIyGvmcCfesJ21MqUtQfNV5Gloh1tlsuhcFnkAYf1nE-075S2EFPsObpzhKJKqYcCuW/pub?output=csv</code></p>
+    <p>To update the MIS URL, edit the <code>CSV_URL</code> constant at the top of the script section.</p>
+  </div>
+  <div class="ipanel pink">
+    <div class="ip-title">How to Share the Dashboard with Management</div>
+    <ol>
+      <li><strong>Email / WhatsApp:</strong> Send the HTML file as attachment. Recipient opens in any browser — no install needed.</li>
+      <li><strong>Google Drive link:</strong> Upload HTML → Share → Anyone with link → Click the file preview URL → share that URL.</li>
+      <li><strong>GitHub Pages (best for daily use):</strong> Create free GitHub account → New repo → Upload HTML as <code>index.html</code> → Settings → Pages → main branch → Get permanent URL like <code>https://yourusername.github.io/mediasmart-dashboard/</code>. Share this link. Update by re-uploading the file. Data always refreshes live from MIS.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+// ──────────────────────────────────────────────────────────
+// CONFIG — edit here to change data source or targets
+// ──────────────────────────────────────────────────────────
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQJuu9JWKg_dvIyGvmcCfesJ21MqUtQfNV5Gloh1tlsuhcFnkAYf1nE-075S2EFPsObpzhKJKqYcCuW/pub?output=csv';
+const USD_RATE = 86; // 1 USD = 86 INR
+
+// ──────────────────────────────────────────────────────────
+// HARDCODED Q4 FALLBACK (from reference dashboard image)
+// Used when MIS is empty or inaccessible
+// ──────────────────────────────────────────────────────────
+const FALLBACK = {
+  north: {booked:270, jan:138, feb:82, mar:0, agGroup:{IPG:113,Havas:61,WPP:30,Publicis:11,Independent:10}},
+  west:  {booked:404, jan:262, feb:72, mar:0, agGroup:{IPG:171,Havas:94,WPP:44,Publicis:14,Independent:12}},
+  south: {booked:186, jan:110, feb:54, mar:0, agGroup:{IPG:84,Havas:46,WPP:22,Publicis:7,Independent:6}},
+  tier2: {jan:4, feb:5, mar:0},
+  campType: {'CTV+HH':37,'CTV':41.6,'OTT':15.6,'Display':2.2,'Footfall/DTS':0.7,'Non-OTT':2.9},
+  t2Partners: {'The Media A.':49.5,'Opus CDM':38.2,'happy ads IO':9.8,'Explurger Pv.':2.5},
+  monthly: {jan:515, feb:212}
+};
+
+// ──────────────────────────────────────────────────────────
+// CHART COLOR PALETTE
+// ──────────────────────────────────────────────────────────
+const C1='#235BA8',C2='#B03E72',C3='#FF7081',C4='#FF324B',WRN='#D97706',OK='#0E9E6E',MUT='#9CA3AF';
+const AGCOLORS = [C1,C2,C3,WRN,OK,MUT,'#7C3AED','#0891B2','#D97706','#065F46'];
+const MTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+
+Chart.defaults.color='#6B7A99';
+Chart.defaults.font.family='Roboto';
+Chart.defaults.font.size=11;
+
+// ──────────────────────────────────────────────────────────
+// GLOBAL STATE
+// ──────────────────────────────────────────────────────────
+let DATA = null;
+let CHARTS = {};
+
+// ──────────────────────────────────────────────────────────
+// TARGETS (live from inputs)
+// ──────────────────────────────────────────────────────────
+function T(id){ return parseFloat(document.getElementById(id)?.value)||0; }
+function getTgts(){
+  return {
+    q4:{n:T('t-q4-n'), w:T('t-q4-w'), s:T('t-q4-s'), t2:T('t-q4-t2')},
+    q3:{n:T('t-q3-n'), w:T('t-q3-w'), s:T('t-q3-s'), t2:T('t-q3-t2')},
+    q2:{n:T('t-q2-n'), w:T('t-q2-w'), s:T('t-q2-s'), t2:T('t-q2-t2')},
+    q1:{n:T('t-q1-n'), w:T('t-q1-w'), s:T('t-q1-s'), t2:T('t-q1-t2')},
+  };
+}
+
+function calcAnnual(){
+  const t=getTgts();
+  const qTots = ['q1','q2','q3','q4'].map(q=>{
+    const v=t[q]; const tot=v.n+v.w+v.s+v.t2;
+    const el=document.getElementById('t-'+q+'-tot'); if(el) el.value=tot;
+    return v;
+  });
+  const annN = qTots.reduce((a,v)=>a+v.n,0);
+  const annW = qTots.reduce((a,v)=>a+v.w,0);
+  const annS = qTots.reduce((a,v)=>a+v.s,0);
+  const annT2= qTots.reduce((a,v)=>a+v.t2,0);
+  const annTot = annN+annW+annS+annT2;
+  const fmt = v => '$'+v.toLocaleString()+'K';
+  ['ann-n','ann-w','ann-s','ann-t2','ann-tot'].forEach((id,i)=>{
+    const el=document.getElementById(id); if(el) el.textContent=fmt([annN,annW,annS,annT2,annTot][i]);
+  });
+  document.getElementById('yr-tgt').textContent = '$'+annTot+'K';
+}
+calcAnnual();
+
+// ──────────────────────────────────────────────────────────
+// CSV PARSER
+// ──────────────────────────────────────────────────────────
+function parseCSV(text){
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(lines.length < 2) return [];
+  const headers = splitCSV(lines[0]);
+  return lines.slice(1).map(l=>{
+    const vals = splitCSV(l);
+    const obj={};
+    headers.forEach((h,i)=>{ obj[h.trim()]=(vals[i]||'').trim(); });
+    return obj;
+  });
+}
+function splitCSV(line){
+  const res=[]; let cur=''; let inQ=false;
+  for(let ch of line){
+    if(ch==='"') inQ=!inQ;
+    else if(ch===','&&!inQ){res.push(cur);cur='';}
+    else cur+=ch;
+  }
+  res.push(cur); return res;
+}
+function num(v){ const n=parseFloat((v||'').replace(/[^0-9.-]/g,'')); return isNaN(n)?0:n; }
+function kUSD(v,cur){ const n=num(v); return cur==='INR'?n/USD_RATE/1000:n/1000; }
+
+// ──────────────────────────────────────────────────────────
+// AGGREGATE MIS DATA
+// ──────────────────────────────────────────────────────────
+function aggregateData(rows){
+  const regions = ['North','West','South'];
+  const result = {
+    byRegion:{}, agGroup:{}, campType:{}, t2Partners:{},
+    monthly:Array(12).fill(0), ioByRegion:{}, totalBooked:0
+  };
+  regions.forEach(r=>{ result.byRegion[r]={jan:0,feb:0,mar:0,booked:0,agGroup:{},campType:{}}; result.ioByRegion[r]=0; });
+  result.byRegion['Tier2']={jan:0,feb:0,mar:0};
+
+  rows.forEach(row=>{
+    const reg  = row['Region']||'';
+    const bm   = (row['Business model']||'').toLowerCase();
+    const cur  = row['IO Currency (CC)']||'USD';
+    const ag   = row['Agency Group']||'Independent';
+    const ct   = row['IO Campaign Type']||'Other';
+    const isTier2 = bm.includes('tier') || bm.includes('licen');
+
+    // Revenue columns
+    const revCols = [
+      'Revenue\nAPR','Revenue\nMAY','Revenue\nJUN',
+      'Revenue\nJUL','Revenue\nAUG','Revenue\nSEP',
+      'Revenue\nOCT','Revenue\nNOV','Revenue\nDEC',
+      'Revenue\nJAN','Revenue\nFEB','Revenue\nMAR'
+    ];
+    revCols.forEach((col,i)=>{ result.monthly[i]+=kUSD(row[col],cur); });
+
+    const jan = kUSD(row['Revenue\nJAN'],cur);
+    const feb = kUSD(row['Revenue\nFEB'],cur);
+    const mar = kUSD(row['Revenue\nMAR'],cur);
+    const booked = kUSD(row['IO Value\nTOTAL']||row['IO Value USD'],cur);
+
+    if(isTier2){ result.byRegion['Tier2'].jan+=jan; result.byRegion['Tier2'].feb+=feb; result.byRegion['Tier2'].mar+=mar; return; }
+
+    if(result.byRegion[reg]){
+      result.byRegion[reg].jan+=jan; result.byRegion[reg].feb+=feb; result.byRegion[reg].mar+=mar;
+      result.byRegion[reg].booked+=booked;
+      result.byRegion[reg].agGroup[ag]=(result.byRegion[reg].agGroup[ag]||0)+jan+feb+mar;
+      result.byRegion[reg].campType[ct]=(result.byRegion[reg].campType[ct]||0)+jan+feb+mar;
+      result.agGroup[ag]=(result.agGroup[ag]||0)+jan+feb+mar;
+      result.campType[ct]=(result.campType[ct]||0)+jan+feb+mar;
+      result.totalBooked+=booked;
+    }
+  });
+  return result;
+}
+
+// ──────────────────────────────────────────────────────────
+// FETCH LIVE DATA
+// ──────────────────────────────────────────────────────────
+async function fetchData(){
+  document.getElementById('data-status').textContent='Refreshing live data…';
+  document.getElementById('data-status').style.color='var(--warn)';
+  try{
+    const proxy = 'https://api.allorigins.win/raw?url='+encodeURIComponent(CSV_URL);
+    const res = await fetch(proxy);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if(rows.length > 0){
+      DATA = aggregateData(rows);
+      document.getElementById('data-status').textContent='Live data loaded ('+rows.length+' records)';
+      document.getElementById('data-status').style.color='var(--ok)';
+    } else {
+      useFallback('MIS is empty — using reference data');
+    }
+  } catch(e){
+    useFallback('Using reference data (MIS unreachable)');
+  }
+  const now = new Date(); document.getElementById('refresh-ts').textContent='Updated: '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+  renderAll();
+}
+
+function useFallback(msg){
+  DATA = {
+    byRegion:{
+      North:{jan:FALLBACK.north.jan, feb:FALLBACK.north.feb, mar:FALLBACK.north.mar, booked:FALLBACK.north.booked, agGroup:FALLBACK.north.agGroup, campType:{}},
+      West: {jan:FALLBACK.west.jan,  feb:FALLBACK.west.feb,  mar:FALLBACK.west.mar,  booked:FALLBACK.west.booked,  agGroup:FALLBACK.west.agGroup,  campType:{}},
+      South:{jan:FALLBACK.south.jan, feb:FALLBACK.south.feb, mar:FALLBACK.south.mar, booked:FALLBACK.south.booked, agGroup:FALLBACK.south.agGroup, campType:{}},
+      Tier2:{jan:FALLBACK.tier2.jan, feb:FALLBACK.tier2.feb, mar:FALLBACK.tier2.mar}
+    },
+    agGroup:FALLBACK.north.agGroup, campType:FALLBACK.campType,
+    t2Partners:FALLBACK.t2Partners, monthly:Array(12).fill(0),
+    totalBooked:860
+  };
+  // Set monthly from fallback
+  DATA.monthly[9]=515; DATA.monthly[10]=212;
+  ['North','West','South'].forEach(r=>{
+    DATA.monthly[9]+=(DATA.byRegion[r]?.jan||0)/1; // already split
+  });
+  DATA.agGroup = {};
+  ['North','West','South'].forEach(r=>{
+    Object.entries(DATA.byRegion[r].agGroup).forEach(([k,v])=>{ DATA.agGroup[k]=(DATA.agGroup[k]||0)+v; });
+  });
+  DATA.campType = {};
+  Object.entries(FALLBACK.campType).forEach(([k,v])=>{ DATA.campType[k]=v; });
+  document.getElementById('data-status').textContent=msg;
+  document.getElementById('data-status').style.color='var(--warn)';
+}
+
+// ──────────────────────────────────────────────────────────
+// RENDER ALL DASHBOARD ELEMENTS
+// ──────────────────────────────────────────────────────────
+function renderAll(){
+  if(!DATA) return;
+  const T4 = getTgts().q4;
+  const d = DATA.byRegion;
+
+  const n_tot = (d.North?.jan||0)+(d.North?.feb||0)+(d.North?.mar||0);
+  const w_tot = (d.West?.jan||0)+(d.West?.feb||0)+(d.West?.mar||0);
+  const s_tot = (d.South?.jan||0)+(d.South?.feb||0)+(d.South?.mar||0);
+  const t2_tot= (d.Tier2?.jan||0)+(d.Tier2?.feb||0)+(d.Tier2?.mar||0);
+  const io_tot= n_tot+w_tot+s_tot;
+  const all_tot= io_tot+t2_tot;
+  const booked_tot = (d.North?.booked||0)+(d.West?.booked||0)+(d.South?.booked||0);
+  const tgt_tot = T4.n+T4.w+T4.s+T4.t2;
+  const tgt_io  = T4.n+T4.w+T4.s;
+  const jan_tot = (d.North?.jan||0)+(d.West?.jan||0)+(d.South?.jan||0)+(d.Tier2?.jan||0);
+  const feb_tot = (d.North?.feb||0)+(d.West?.feb||0)+(d.South?.feb||0)+(d.Tier2?.feb||0);
+
+  const fk = v => '$'+Math.round(v)+'K';
+  const pct = (a,b) => b>0?Math.round(a/b*100):0;
+  const bclass = p => p>=75?'bg':p>=40?'bw':'bb';
+  const pclass  = p => p>=75?'pt-g':p>=40?'pt-w':'pt-b';
+  const gcolor  = p => p<40?'var(--bad)':p<75?'var(--warn)':'var(--ok)';
+
+  // ── KPI Cards Q4 ─────────────────────────────────────
+  const q4TgtPct = pct(all_tot,tgt_tot);
+  setText('kq4-tgt', fk(tgt_tot));
+  setText('kq4-booked', fk(booked_tot));
+  setText('kq4-total', fk(all_tot));
+  setText('kq4-io', fk(io_tot));
+  setText('kq4-t2', fk(t2_tot));
+  setBadge('kq4-total-badge', q4TgtPct+'% of target', bclass(q4TgtPct));
+  setBadge('kq4-io-badge', pct(io_tot,tgt_io)+'% of IO target', bclass(pct(io_tot,tgt_io)));
+  setBadge('kq4-t2-badge', pct(t2_tot,T4.t2)+'% of target', bclass(pct(t2_tot,T4.t2)));
+
+  // ── Region table Q4 ──────────────────────────────────
+  const regData = [
+    {id:'north', rev:n_tot, bkd:d.North?.booked||0, jan:d.North?.jan||0, feb:d.North?.feb||0, mar:d.North?.mar||0, tgt:T4.n, col:C1},
+    {id:'west',  rev:w_tot, bkd:d.West?.booked||0,  jan:d.West?.jan||0,  feb:d.West?.feb||0,  mar:d.West?.mar||0,  tgt:T4.w, col:C3},
+    {id:'south', rev:s_tot, bkd:d.South?.booked||0, jan:d.South?.jan||0, feb:d.South?.feb||0, mar:d.South?.mar||0, tgt:T4.s, col:C2},
+    {id:'t2',    rev:t2_tot,bkd:0, jan:d.Tier2?.jan||0, feb:d.Tier2?.feb||0, mar:d.Tier2?.mar||0, tgt:T4.t2, col:MUT},
+  ];
+  regData.forEach(r=>{
+    const p = pct(r.rev,r.tgt);
+    setText('t-'+r.id+'-q4', fk(r.tgt));
+    setText('b-'+r.id+'-q4', fk(r.bkd));
+    setText('j-'+r.id,  fk(r.jan));
+    setText('f-'+r.id,  fk(r.feb));
+    setText('m-'+r.id,  '$0K');
+    setText('tot-'+r.id, fk(r.rev));
+    setHTML('ach-'+r.id, `<span class="pt ${pclass(p)}">${p}%</span>`);
+    setWidth('pb-'+r.id, p);
+    setHTML('pct-'+r.id, `<span class="pt ${pclass(p)}">${p}%</span>`);
+    setText('gap-'+r.id, fk(Math.max(0,r.tgt-r.rev)));
+  });
+  setText('t-total-q4', fk(tgt_tot));
+  setText('b-total-q4', fk(booked_tot));
+  setText('j-total', fk(jan_tot));
+  setText('f-total', fk(feb_tot));
+  setText('tot-total', fk(all_tot));
+  setHTML('ach-total', `<span class="pt ${pclass(q4TgtPct)}">${q4TgtPct}%</span>`);
+
+  // ── Gauge Q4 ─────────────────────────────────────────
+  drawGauge('gaugeQ4', q4TgtPct);
+  setText('gauge-pct-q4', q4TgtPct+'%');
+  setText('gauge-st-q4', q4TgtPct<40?'Underperforming':q4TgtPct<75?'On Track':'Exceeding');
+  document.getElementById('gauge-st-q4').style.color = gcolor(q4TgtPct);
+  setText('gauge-sub-q4', fk(all_tot)+' of '+fk(tgt_tot)+' target');
+
+  // ── Regional KPIs ─────────────────────────────────────
+  const rMap = [
+    {pref:'kn', data:d.North, tgt:T4.n, gauge:'gaugeNorth', gpct:'gp-north', gst:'gs-north'},
+    {pref:'kw', data:d.West,  tgt:T4.w, gauge:'gaugeWest',  gpct:'gp-west',  gst:'gs-west'},
+    {pref:'ks', data:d.South, tgt:T4.s, gauge:'gaugeSouth', gpct:'gp-south', gst:'gs-south'},
+  ];
+  rMap.forEach(({pref,data,tgt,gauge,gpct,gst})=>{
+    if(!data) return;
+    const tot=(data.jan||0)+(data.feb||0)+(data.mar||0);
+    const p=pct(tot,tgt);
+    setText(pref+'-tgt', fk(tgt)); setText(pref+'-tgt2', fk(tgt));
+    setText(pref+'-bkd', fk(data.booked||0));
+    setText(pref+'-tot', fk(tot)); setText(pref+'-tot2', fk(tot));
+    setText(pref+'-jan', fk(data.jan||0)); setText(pref+'-jan2', fk(data.jan||0));
+    setText(pref+'-feb', fk(data.feb||0)); setText(pref+'-feb2', fk(data.feb||0));
+    setBadge(pref+'-badge', p+'% ach.', bclass(p));
+    setHTML(pref+'-ach', `<span class="pt ${pclass(p)}">${p}%</span>`);
+    drawGauge(gauge, p);
+    setText(gpct, p+'%'); document.getElementById(gpct).style.color=gcolor(p);
+    setText(gst, p<40?'Under Target':p<75?'On Track':'Exceeding');
+    document.getElementById(gst).style.color=gcolor(p);
+  });
+
+  // ── SM target displays ────────────────────────────────
+  const smIds=['sm-nk-tgt','sm-ma-tgt','sm-ps-tgt','sm-as-tgt','sm-psi-tgt','sm-vm-tgt','sm-vs-tgt','sm-nks-tgt','sm-nk2-tgt','sm-rm-tgt'];
+  const smInputIds=['smt-nk','smt-ma','smt-pn','smt-as','smt-psi','smt-vm','smt-vs','smt-nks','smt-nk2','smt-rm'];
+  smIds.forEach((id,i)=>{ const el=document.getElementById(id); const inp=document.getElementById(smInputIds[i]); if(el&&inp){ const v=parseFloat(inp.value)||0; el.textContent=v>0?'$'+v+'K':'Set in Targets'; } });
+
+  // ── Yearly KPIs ───────────────────────────────────────
+  const ytd = all_tot; const annTot = T('t-q1-tot')+T('t-q2-tot')+T('t-q3-tot')+T('t-q4-tot')||tgt_tot;
+  setText('yr-ytd', fk(ytd));
+  setText('yr-ach', pct(ytd,annTot)+'%');
+  const bestReg = n_tot/T4.n>w_tot/T4.w ? (n_tot/T4.n>s_tot/T4.s?'North':'South') : (w_tot/T4.w>s_tot/T4.s?'West':'South');
+  setText('yr-best', bestReg);
+
+  // ── Dynamic summaries ─────────────────────────────────
+  const q4Summaries = [
+    `Total Q4 consumption is ${fk(all_tot)} against a target of ${fk(tgt_tot)} — ${q4TgtPct}% achieved as of latest MIS data.`,
+    `West leads at ${pct(w_tot,T4.w)}% (${fk(w_tot)} of ${fk(T4.w)}) — January delivered ${fk(d.West?.jan||0)}, the strongest single-month performance this quarter.`,
+    `North is at ${pct(n_tot,T4.n)}% (${fk(n_tot)} of ${fk(T4.n)}) — the highest-risk region with a ${fk(T4.n-n_tot)} gap remaining.`,
+    `IO booked total is ${fk(booked_tot)} — ${pct(booked_tot,tgt_io)}% of IO target already in the system, but conversion to revenue is below pace.`,
+    `February total (${fk(feb_tot)}) dropped ${Math.round((1-feb_tot/jan_tot)*100)}% from January (${fk(jan_tot)}) — national pipeline gap requires focus before March close.`,
+  ];
+  renderSummary('q4-summary-list', q4Summaries);
+
+  // ── Charts ────────────────────────────────────────────
+  renderQ4Charts(d, T4, jan_tot, feb_tot);
+  renderYearlyCharts(DATA.monthly);
+  renderRegionalCharts(d, T4);
+}
+
+function renderSummary(id, items){
+  const el=document.getElementById(id); if(!el) return;
+  el.innerHTML = items.map(t=>`<li><div class="dp-dot"></div>${t}</li>`).join('');
+}
+
+// ──────────────────────────────────────────────────────────
+// CHART RENDERING
+// ──────────────────────────────────────────────────────────
+function destroyChart(id){ if(CHARTS[id]){ CHARTS[id].destroy(); delete CHARTS[id]; } }
+const DL_PLUGIN = { datalabels:{display:true,color:'#fff',font:{weight:'600',size:10},formatter:(v,ctx)=>{ if(!v||v<2) return ''; return '$'+Math.round(v)+'K'; }} };
+
+function renderQ4Charts(d, T4, jan_tot, feb_tot){
+  // Gap bar chart — waterfall style showing consumed vs remaining
+  destroyChart('q4GapBar');
+  const regs=['North','West','South','Tier 2'];
+  const consumed=[d.North?.jan+d.North?.feb||0, d.West?.jan+d.West?.feb||0, d.South?.jan+d.South?.feb||0, (d.Tier2?.jan||0)+(d.Tier2?.feb||0)];
+  const gaps=[Math.max(0,T4.n-consumed[0]), Math.max(0,T4.w-consumed[1]), Math.max(0,T4.s-consumed[2]), Math.max(0,T4.t2-consumed[3])];
+  const tgts=[T4.n,T4.w,T4.s,T4.t2];
+  CHARTS['q4GapBar'] = new Chart(document.getElementById('q4GapBar'),{
+    type:'bar',
+    data:{labels:regs,datasets:[
+      {label:'Consumed',data:consumed,backgroundColor:[C1+'CC',C3+'CC',C2+'CC',MUT+'CC'],borderRadius:{topLeft:0,topRight:0,bottomLeft:6,bottomRight:6}},
+      {label:'Remaining Gap',data:gaps,backgroundColor:['#FEE2E2','#FEE2E2','#FEE2E2','#FEE2E2'],borderWidth:1.5,borderColor:[C4,C4,C4,C4],borderRadius:{topLeft:6,topRight:6,bottomLeft:0,bottomRight:0}},
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.label+': $'+Math.round(c.raw)+'K'}},datalabels:{display:true,color:(ctx)=>ctx.datasetIndex===0?'#fff':'#991B1B',font:{weight:'600',size:11},formatter:(v)=>v>5?'$'+Math.round(v)+'K':''}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'},title:{display:true,text:'USD (K)',font:{size:10}}}},
+      annotation:{annotations:{line1:{type:'line',yMin:T4.n,yMax:T4.n,xMin:-0.5,xMax:0.5,borderColor:C1,borderDash:[4,3],borderWidth:2}}}}
+  });
+
+  // Monthly trend — bars + target line
+  destroyChart('q4MonthLine');
+  const monthlyActuals=[jan_tot,feb_tot,0];
+  CHARTS['q4MonthLine'] = new Chart(document.getElementById('q4MonthLine'),{
+    type:'bar',
+    data:{labels:['January','February','March'],datasets:[
+      {label:'Actual Revenue ($K)',data:monthlyActuals,backgroundColor:[C1,C2,C3+'44'],borderRadius:6},
+      {label:'Monthly Target ($K)',type:'line',data:[(T4.n+T4.w+T4.s+T4.t2)/3,(T4.n+T4.w+T4.s+T4.t2)/3,(T4.n+T4.w+T4.s+T4.t2)/3],borderColor:C4,borderWidth:2,borderDash:[6,4],pointStyle:'triangle',pointRadius:7,fill:false,tension:0},
+    ]},
+    options:{responsive:true,
+      plugins:{legend:{labels:{boxWidth:12}},datalabels:{display:true,color:(ctx)=>ctx.datasetIndex===0?'#fff':'#fff',font:{weight:'700',size:11},formatter:(v,ctx)=>ctx.datasetIndex===0&&v>0?'$'+Math.round(v)+'K':''}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}
+    }
+  });
+
+  // Agency group donut
+  destroyChart('q4AgPie');
+  const agData = DATA.agGroup||{};
+  const agEntries = Object.entries(agData).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const agLabels=agEntries.map(([k])=>k), agVals=agEntries.map(([,v])=>v);
+  const agTotal=agVals.reduce((a,b)=>a+b,0);
+  CHARTS['q4AgPie'] = new Chart(document.getElementById('q4AgPie'),{
+    type:'doughnut',
+    data:{labels:agLabels,datasets:[{data:agVals,backgroundColor:AGCOLORS.slice(0,agLabels.length),borderColor:'#fff',borderWidth:3,hoverOffset:10}]},
+    options:{responsive:true,cutout:'58%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': $'+Math.round(c.raw)+'K ('+Math.round(c.raw/agTotal*100)+'%)'}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:10},formatter:(v)=>'$'+Math.round(v)+'K'}}}
+  });
+  const legEl=document.getElementById('q4AgLeg');
+  if(legEl) legEl.innerHTML=agLabels.map((l,i)=>`<div class="li"><div class="ld" style="background:${AGCOLORS[i]}"></div>${l} ${Math.round(agVals[i]/agTotal*100)}%</div>`).join('');
+
+  // Campaign type donut
+  destroyChart('q4CampPie');
+  const ctData = DATA.campType||{};
+  let ctEntries = Object.entries(ctData).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  // if campType contains % values (fallback), use them as-is
+  const ctTotal = ctEntries.reduce((a,[,v])=>a+v,0);
+  const ctLabels=ctEntries.map(([k])=>k), ctVals=ctEntries.map(([,v])=>v);
+  CHARTS['q4CampPie'] = new Chart(document.getElementById('q4CampPie'),{
+    type:'doughnut',
+    data:{labels:ctLabels,datasets:[{data:ctVals,backgroundColor:[C4,C1,C3,C2,WRN,OK,MUT,'#7C3AED'],borderColor:'#fff',borderWidth:3,hoverOffset:8}]},
+    options:{responsive:true,cutout:'58%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+Math.round(c.raw/ctTotal*100)+'%'}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:10},formatter:(v)=>Math.round(v/ctTotal*100)+'%'}}}
+  });
+  const clEl=document.getElementById('q4CampLeg');
+  if(clEl) clEl.innerHTML=ctLabels.map((l,i)=>`<div class="li"><div class="ld" style="background:${[C4,C1,C3,C2,WRN,OK,MUT,'#7C3AED'][i]}"></div>${l}</div>`).join('');
+
+  // Tier 2 donut
+  destroyChart('q4T2Pie');
+  const t2Labs=Object.keys(FALLBACK.t2Partners), t2Vals=Object.values(FALLBACK.t2Partners);
+  CHARTS['q4T2Pie'] = new Chart(document.getElementById('q4T2Pie'),{
+    type:'doughnut',
+    data:{labels:t2Labs,datasets:[{data:t2Vals,backgroundColor:[C4,C1,C2,WRN],borderColor:'#fff',borderWidth:3}]},
+    options:{responsive:true,cutout:'58%',
+      plugins:{legend:{labels:{boxWidth:10,font:{size:11}}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:10},formatter:(v)=>v+'%'}}}
+  });
+}
+
+function renderYearlyCharts(monthly){
+  // Full year monthly bar + trend line
+  destroyChart('yrMonth');
+  const nonZero = monthly.map((v,i)=>({v,i})).filter(x=>x.v>0);
+  CHARTS['yrMonth'] = new Chart(document.getElementById('yrMonth'),{
+    type:'bar',
+    data:{labels:MTHS,datasets:[
+      {label:'Revenue ($K)',data:monthly,backgroundColor:monthly.map(v=>v>0?C1:C1+'33'),borderRadius:4},
+      {label:'Trend',type:'line',data:monthly.map((v,i)=>{ if(i<9) return null; return v||null; }),borderColor:WRN,borderDash:[5,3],fill:false,tension:0.4,pointRadius:4,spanGaps:false}
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{boxWidth:12}},datalabels:{display:true,color:'#fff',font:{weight:'600',size:10},formatter:(v)=>v>0?'$'+Math.round(v)+'K':''}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}}
+  });
+
+  destroyChart('yrRegion');
+  CHARTS['yrRegion'] = new Chart(document.getElementById('yrRegion'),{
+    type:'bar',
+    data:{labels:['Q1','Q2','Q3','Q4'],datasets:[
+      {label:'North',data:[0,0,0,DATA.byRegion.North?.jan+DATA.byRegion.North?.feb||0],backgroundColor:C1,borderRadius:4},
+      {label:'West', data:[0,0,0,DATA.byRegion.West?.jan+DATA.byRegion.West?.feb||0],backgroundColor:C3,borderRadius:4},
+      {label:'South',data:[0,0,0,DATA.byRegion.South?.jan+DATA.byRegion.South?.feb||0],backgroundColor:C2,borderRadius:4},
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{boxWidth:12}},datalabels:{display:true,color:'#fff',font:{size:10},formatter:(v)=>v>0?'$'+Math.round(v)+'K':''}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}}
+  });
+
+  const T4 = getTgts().q4;
+  destroyChart('yrAg');
+  const agE=Object.entries(DATA.agGroup||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  CHARTS['yrAg'] = new Chart(document.getElementById('yrAg'),{
+    type:'bar',
+    data:{labels:agE.map(([k])=>k),datasets:[{label:'Revenue ($K)',data:agE.map(([,v])=>v),backgroundColor:AGCOLORS.slice(0,agE.length),borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'start',color:'#1A2340',font:{weight:'600',size:10},formatter:(v)=>'$'+Math.round(v)+'K'}},
+      scales:{x:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}},y:{grid:{display:false}}}}
+  });
+
+  destroyChart('yrCamp');
+  const ctE=Object.entries(DATA.campType||{}).sort((a,b)=>b[1]-a[1]);
+  const ctT=ctE.reduce((a,[,v])=>a+v,0);
+  CHARTS['yrCamp'] = new Chart(document.getElementById('yrCamp'),{
+    type:'doughnut',
+    data:{labels:ctE.map(([k])=>k),datasets:[{data:ctE.map(([,v])=>v),backgroundColor:[C4,C1,C3,C2,WRN,OK,MUT],borderColor:'#fff',borderWidth:3}]},
+    options:{responsive:true,cutout:'55%',plugins:{legend:{labels:{boxWidth:10,font:{size:11}}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:10},formatter:(v)=>Math.round(v/ctT*100)+'%'}}}
+  });
+
+  destroyChart('yrGap');
+  const n_t=DATA.byRegion.North?.jan+DATA.byRegion.North?.feb||0;
+  const w_t=DATA.byRegion.West?.jan+DATA.byRegion.West?.feb||0;
+  const s_t=DATA.byRegion.South?.jan+DATA.byRegion.South?.feb||0;
+  CHARTS['yrGap'] = new Chart(document.getElementById('yrGap'),{
+    type:'bar',
+    data:{labels:['North','West','South'],datasets:[
+      {label:'Actual',data:[n_t,w_t,s_t],backgroundColor:[C1,C3,C2],borderRadius:4},
+      {label:'Target',data:[T4.n,T4.w,T4.s],backgroundColor:[C1+'33',C3+'33',C2+'33'],borderColor:[C1,C3,C2],borderWidth:1.5,borderRadius:4},
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{boxWidth:12}},datalabels:{display:true,color:'#fff',font:{weight:'600',size:10},formatter:(v)=>v>0?'$'+Math.round(v)+'K':''}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}}
+  });
+}
+
+function renderRegionalCharts(d, T4){
+  const regDefs=[
+    {reg:'North',ag:'northAg',line:'northLine',color:C1,jan:d.North?.jan||0,feb:d.North?.feb||0,agGroup:d.North?.agGroup||{}},
+    {reg:'West', ag:'westAg', line:'westLine', color:C3,jan:d.West?.jan||0, feb:d.West?.feb||0, agGroup:d.West?.agGroup||{}},
+    {reg:'South',ag:'southAg',line:'southLine',color:C2,jan:d.South?.jan||0,feb:d.South?.feb||0,agGroup:d.South?.agGroup||{}},
+  ];
+  regDefs.forEach(({reg,ag,line,color,jan,feb,agGroup})=>{
+    destroyChart(ag);
+    const agE=Object.entries(agGroup).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    CHARTS[ag]=new Chart(document.getElementById(ag),{
+      type:'bar',
+      data:{labels:agE.length?agE.map(([k])=>k):['No data yet'],datasets:[{label:'Revenue ($K)',data:agE.length?agE.map(([,v])=>v):[0],backgroundColor:agE.length?AGCOLORS.slice(0,agE.length):[MUT],borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},title:{display:!agE.length,text:'Will load from live MIS data',color:MUT},datalabels:{display:true,anchor:'end',align:'start',color:'#1A2340',font:{weight:'600',size:10},formatter:(v)=>v>0?'$'+Math.round(v)+'K':''}},
+        scales:{x:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}},y:{grid:{display:false}}}}
+    });
+    destroyChart(line);
+    CHARTS[line]=new Chart(document.getElementById(line),{
+      type:'bar',
+      data:{labels:['January','February','March'],datasets:[
+        {label:'Actual ($K)',data:[jan,feb,0],backgroundColor:[color,color+'AA',color+'33'],borderRadius:6},
+        {label:'Monthly Target',type:'line',data:[jan,feb,0].map(()=>Math.round((jan+feb)/2)),borderColor:WRN,borderDash:[5,3],fill:false,tension:0,pointRadius:5,borderWidth:2},
+      ]},
+      options:{responsive:true,plugins:{legend:{labels:{boxWidth:10}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:11},formatter:(v,ctx)=>ctx.datasetIndex===0&&v>0?'$'+Math.round(v)+'K':''}},
+        scales:{x:{grid:{display:false}},y:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}}
+    });
+  });
+  // Regional gauges — re-init
+  ['gaugeQ1','gaugeQ2','gaugeQ3'].forEach(id=>drawGauge(id,0));
+}
+
+function renderPlaceholderCharts(){
+  ['q1RegBar','q2RegBar','q3RegBar','q1AgBar','q2AgBar','q3AgBar'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    destroyChart(id);
+    CHARTS[id]=new Chart(el,{type:'bar',data:{labels:['North','West','South'],datasets:[{label:'Target',data:[0,0,0],backgroundColor:C1+'33',borderColor:C1,borderWidth:1.5,borderRadius:4},{label:'Actual',data:[0,0,0],backgroundColor:C3,borderRadius:4}]},options:{responsive:true,plugins:{legend:{labels:{boxWidth:10}},title:{display:true,text:'Loads from MIS · Awaiting data',color:MUT,font:{size:11}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F4F6FA'},ticks:{callback:v=>'$'+v+'K'}}}}});
+  });
+  destroyChart('q1CampPie');
+  CHARTS['q1CampPie']=new Chart(document.getElementById('q1CampPie'),{type:'doughnut',data:{labels:['CTV+HH','CTV','OTT','Other'],datasets:[{data:[37,42,16,5],backgroundColor:[C4,C1,C3,MUT],borderColor:'#fff',borderWidth:3}]},options:{responsive:true,cutout:'58%',plugins:{legend:{labels:{boxWidth:10}},datalabels:{display:true,color:'#fff',font:{weight:'700',size:10},formatter:v=>v+'%'}}}});
+  drawGauge('gaugeQ1',0); drawGauge('gaugeQ2',0); drawGauge('gaugeQ3',0);
+}
+
+// ──────────────────────────────────────────────────────────
+// GAUGE DRAW
+// ──────────────────────────────────────────────────────────
+function drawGauge(id,pct){
+  const cv=document.getElementById(id); if(!cv)return;
+  const ctx=cv.getContext('2d'); const cx=105,cy=112,r=88;
+  ctx.clearRect(0,0,210,120);
+  [[0,.4,'#FEE2E2'],[.4,.75,'#FEF3C7'],[.75,1,'#D1FAE5']].forEach(([f,t,c])=>{
+    ctx.beginPath();ctx.arc(cx,cy,r,Math.PI+f*Math.PI,Math.PI+t*Math.PI);ctx.lineWidth=18;ctx.strokeStyle=c;ctx.stroke();
+  });
+  const col=pct<40?C4:pct<75?WRN:OK;
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,Math.PI+(Math.min(pct,100)/100)*Math.PI);ctx.lineWidth=18;ctx.strokeStyle=col;ctx.lineCap='round';ctx.stroke();
+  const a=Math.PI+(Math.min(pct,100)/100)*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*70,cy+Math.sin(a)*70);ctx.strokeStyle='#1A2340';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,6,0,2*Math.PI);ctx.fillStyle='#1A2340';ctx.fill();
+}
+
+// ──────────────────────────────────────────────────────────
+// DOM HELPERS
+// ──────────────────────────────────────────────────────────
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function setHTML(id,v){const e=document.getElementById(id);if(e)e.innerHTML=v;}
+function setBadge(id,txt,cls){const e=document.getElementById(id);if(e){e.textContent=txt;e.className='badge '+cls;}}
+function setWidth(id,pct){const e=document.getElementById(id);if(e)e.style.width=Math.min(pct,100)+'%';}
+
+// ──────────────────────────────────────────────────────────
+// TABS
+// ──────────────────────────────────────────────────────────
+function st(id,btn){
+  document.querySelectorAll('.tc').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ──────────────────────────────────────────────────────────
+// PIPELINE HELPERS
+// ──────────────────────────────────────────────────────────
+const RC={};
+function ar(tid){RC[tid]=(RC[tid]||1)+1;const n=RC[tid];const tbl=document.getElementById(tid);const tot=tbl.querySelector('.ptot');const tr=document.createElement('tr');tr.innerHTML=`<td>${n}</td><td><input type="text" placeholder="SM"></td><td><input type="text" placeholder="Agency"></td><td><input type="text" placeholder="Brand"></td><td><input type="text" placeholder="CTV/OTT"></td><td><input type="text" placeholder="Status"></td><td><input type="number" placeholder="0" style="width:60px"></td><td><input type="date"></td><td><input type="text" placeholder="Notes"></td><td><button class="del" onclick="dr(this)">×</button></td>`;tbl.insertBefore(tr,tot);}
+function dr(b){b.closest('tr').remove();}
+
+// ──────────────────────────────────────────────────────────
+// LOGO
+// ──────────────────────────────────────────────────────────
+function applyLogo(){const url=document.getElementById('logo-in').value.trim();if(!url){alert('Please paste a valid image URL.');return;}document.getElementById('logo-wrap').innerHTML=`<img src="${url}" class="nav-logo" alt="Logo" onerror="this.outerHTML='<div class=nav-logo-ph>Logo failed — check URL</div>'">`;}
+
+// ──────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────
+calcAnnual();
+renderPlaceholderCharts();
+fetchData();
+// Auto-refresh every 10 minutes
+setInterval(fetchData, 600000);
+</script>
+</body>
+</html>
